@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model NguoiDung {
+  nguoi_dung_id Int        @id @default(autoincrement())
+  email         String     @unique @db.VarChar(255)
+  mat_khau      String     @db.VarChar(255)
+  ho_ten        String     @db.VarChar(255)
+  tuoi          Int?
+  anh_dai_dien  String?    @db.VarChar(500)
+  hinh_anh      HinhAnh[]
+  binh_luan     BinhLuan[]
+  luu_anh       LuuAnh[]
+
+  @@map("nguoi_dung")
+}
+
+model HinhAnh {
+  hinh_anh_id   Int        @id @default(autoincrement())
+  ten_hinh      String     @db.VarChar(255)
+  duong_dan     String     @db.VarChar(500)
+  mo_ta         String?    @db.VarChar(500)
+  nguoi_dung_id Int
+  nguoi_dung    NguoiDung  @relation(fields: [nguoi_dung_id], references: [nguoi_dung_id], onDelete: Cascade)
+  binh_luan     BinhLuan[]
+  luu_anh       LuuAnh[]
+
+  @@map("hinh_anh")
+}
+
+model BinhLuan {
+  binh_luan_id   Int       @id @default(autoincrement())
+  nguoi_dung_id  Int
+  hinh_anh_id    Int
+  ngay_binh_luan DateTime  @default(now()) @db.Timestamp(6)
+  noi_dung       String    @db.VarChar(500)
+  nguoi_dung     NguoiDung @relation(fields: [nguoi_dung_id], references: [nguoi_dung_id], onDelete: Cascade)
+  hinh_anh       HinhAnh   @relation(fields: [hinh_anh_id], references: [hinh_anh_id], onDelete: Cascade)
+
+  @@map("binh_luan")
+}
+
+model LuuAnh {
+  nguoi_dung_id Int
+  hinh_anh_id   Int
+  ngay_luu      DateTime  @default(now()) @db.Timestamp(6)
+  nguoi_dung    NguoiDung @relation(fields: [nguoi_dung_id], references: [nguoi_dung_id], onDelete: Cascade)
+  hinh_anh      HinhAnh   @relation(fields: [hinh_anh_id], references: [hinh_anh_id], onDelete: Cascade)
+
+  @@id([nguoi_dung_id, hinh_anh_id])
+  @@map("luu_anh")
+}

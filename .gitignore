@@ -155,3 +155,9 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+.cursor/
+.devin/
+.agents/
+.claude/
+prisma.config.ts.bak
