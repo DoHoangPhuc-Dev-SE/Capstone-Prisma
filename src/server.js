@@ -2,6 +2,8 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 
+const authRouter = require("./routers/auth.router");
+
 const app = express();
 const PORT = process.env.PORT || 8080;
 
@@ -10,6 +12,12 @@ app.use(express.json());
 
 app.get("/health", (req, res) => {
   res.json({ status: "ok", db: "prisma-6.19.0" });
+});
+
+app.use("/api/auth", authRouter);
+
+app.use((req, res) => {
+  res.status(404).json({ message: "Không tìm thấy route" });
 });
 
 app.use((err, req, res, next) => {
