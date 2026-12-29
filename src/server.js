@@ -3,6 +3,8 @@ const express = require("express");
 const cors = require("cors");
 
 const authRouter = require("./routers/auth.router");
+const imageRouter = require("./routers/image.router");
+const commentRouter = require("./routers/comment.router");
 
 const app = express();
 const PORT = process.env.PORT || 8080;
@@ -15,6 +17,8 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/api/auth", authRouter);
+app.use("/api/images", imageRouter);
+app.use("/api/comments", commentRouter);
 
 app.use((req, res) => {
   res.status(404).json({ message: "Không tìm thấy route" });
