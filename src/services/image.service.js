@@ -57,4 +57,46 @@ const checkSavedStatus = async (nguoiDungId, rawId) => {
   };
 };
 
-module.exports = { getImages, searchImages, getImageDetail, checkSavedStatus };
+const createImage = async (nguoiDungId, { ten_hinh, duong_dan, mo_ta }) => {
+  const title = (ten_hinh || "").trim();
+  const url = (duong_dan || "").trim();
+  if (!title || !url) {
+    const err = new Error("Thiếu ten_hinh hoặc duong_dan");
+    err.status = 400;
+    throw err;
+  }
+
+  return imageRepo.createImage({
+    ten_hinh: title,
+    duong_dan: url,
+    mo_ta: mo_ta ? String(mo_ta).trim() : null,
+    nguoi_dung_id: nguoiDungId,
+  });
+};
+
+const deleteImage = async (nguoiDungId, rawId) => {
+  const hinhId = parseId(rawId, "hinh_id");
+  const image = await imageRepo.findImageByIdWithOwner(hinhId);
+  if (!image) {
+    const err = new Error("Không tìm thấy ảnh");
+    err.status = 404;
+    throw err;
+  }
+  if (image.nguoi_dung_id !== nguoiDungId) {
+    const err = new Error("Bạn không có quyền xóa ảnh này");
+    err.status = 403;
+    throw err;
+  }
+
+  await imageRepo.deleteImageById(hinhId);
+  return { hinh_id: hinhId };
+};
+
+module.exports = {
+  getImages,
+  searchImages,
+  getImageDetail,
+  checkSavedStatus,
+  createImage,
+  deleteImage,
+};

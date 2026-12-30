@@ -36,4 +36,29 @@ const checkSavedStatus = async (req, res, next) => {
   }
 };
 
-module.exports = { getImages, searchImages, getImageDetail, checkSavedStatus };
+const createImage = async (req, res, next) => {
+  try {
+    const data = await imageService.createImage(req.userId, req.body);
+    res.status(201).json({ message: "Thêm ảnh thành công", data });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const deleteImage = async (req, res, next) => {
+  try {
+    const data = await imageService.deleteImage(req.userId, req.params.id);
+    res.json({ message: "Xóa ảnh thành công", data });
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = {
+  getImages,
+  searchImages,
+  getImageDetail,
+  checkSavedStatus,
+  createImage,
+  deleteImage,
+};

@@ -3,6 +3,7 @@ const express = require("express");
 const cors = require("cors");
 
 const authRouter = require("./routers/auth.router");
+const userRouter = require("./routers/user.router");
 const imageRouter = require("./routers/image.router");
 const commentRouter = require("./routers/comment.router");
 
@@ -17,6 +18,7 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/api/auth", authRouter);
+app.use("/api/users", userRouter);
 app.use("/api/images", imageRouter);
 app.use("/api/comments", commentRouter);
 

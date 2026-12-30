@@ -4,9 +4,9 @@ const findAllImages = ({ skip, take }) =>
   prisma.hinhAnh.findMany({
     skip,
     take,
-    orderBy: { hinh_id: "desc" },
+    orderBy: { hinh_anh_id: "desc" },
     select: {
-      hinh_id: true,
+      hinh_anh_id: true,
       ten_hinh: true,
       duong_dan: true,
       mo_ta: true,
@@ -21,12 +21,12 @@ const searchImagesByName = (name) =>
     where: {
       ten_hinh: { contains: name, mode: "insensitive" },
     },
-    orderBy: { hinh_id: "desc" },
+    orderBy: { hinh_anh_id: "desc" },
   });
 
 const findImageByIdWithOwner = (hinhId) =>
   prisma.hinhAnh.findUnique({
-    where: { hinh_id: hinhId },
+    where: { hinh_anh_id: hinhId },
     include: {
       nguoi_dung: {
         select: {
@@ -43,12 +43,24 @@ const findImageByIdWithOwner = (hinhId) =>
 const findSavedRecord = (nguoiDungId, hinhId) =>
   prisma.luuAnh.findUnique({
     where: {
-      nguoi_dung_id_hinh_id: {
+      nguoi_dung_id_hinh_anh_id: {
         nguoi_dung_id: nguoiDungId,
-        hinh_id: hinhId,
+        hinh_anh_id: hinhId,
       },
     },
   });
+
+const createImage = (data) =>
+  prisma.hinhAnh.create({
+    data,
+  });
+
+const deleteImageById = (hinhId) =>
+  prisma.$transaction([
+    prisma.binhLuan.deleteMany({ where: { hinh_anh_id: hinhId } }),
+    prisma.luuAnh.deleteMany({ where: { hinh_anh_id: hinhId } }),
+    prisma.hinhAnh.delete({ where: { hinh_anh_id: hinhId } }),
+  ]);
 
 module.exports = {
   findAllImages,
@@ -56,4 +68,6 @@ module.exports = {
   searchImagesByName,
   findImageByIdWithOwner,
   findSavedRecord,
+  createImage,
+  deleteImageById,
 };
